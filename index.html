@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-04 (금) 00:31">
+<meta name="dialego-build" content="2026-12-04 (금) 00:50">
 <meta name="theme-color" id="themeColor" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -232,7 +232,7 @@
   .hero{padding:6px 2px 2px;}
   .hero h1{margin:6px 0 6px;font-size:22px;line-height:1.35;font-weight:900;letter-spacing:-.035em;color:var(--ink);}
   .hero h1 b{color:var(--brand);}
-  .hero p{margin:0;font-size:13.2px;color:var(--mute);line-height:1.6;font-weight:600;}
+  .hero p{margin:0;font-size:13.2px;color:var(--mute);line-height:1.6;font-weight:600;word-break:keep-all;}
   .hero .who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:11px;}
   .hero .who span{padding:4px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand-2);
     font-size:11.6px;font-weight:800;}
@@ -249,9 +249,42 @@
   .prog .pct small{font-size:20px;font-weight:900;letter-spacing:0;}
   .prog .beside{font-size:12.4px;color:var(--ink-2);font-weight:700;line-height:1.45;padding-bottom:3px;
     word-break:keep-all;}
-  .prog .track{height:10px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:14px;}
-  .prog .track i{display:block;height:100%;border-radius:999px;background:var(--brand);
-    transition:width .55s cubic-bezier(.22,.85,.24,1);}
+  /* 진도 카드 — 가로 여정: 출발 → 경유지 → 완주 (개념맨이 지금 지점에 떠 있음) */
+  .prog .jrny{position:relative;height:80px;margin:10px 0 0;}
+  .prog .jt{position:absolute;left:9px;right:9px;top:0;bottom:0;}
+  .prog .jrny .rail{position:absolute;left:0;right:0;top:48px;height:9px;border-radius:999px;
+    background:var(--track);}
+  .prog .jrny .rail b{position:absolute;left:0;top:0;bottom:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--brand-2),var(--brand));
+    transition:width .6s cubic-bezier(.22,.85,.24,1);}
+  .prog .stop{position:absolute;top:52.5px;left:0;width:16px;height:16px;margin:-8px 0 0 -8px;
+    border-radius:999px;background:var(--card);border:2.5px solid var(--track);}
+  .prog .stop::after{content:'';position:absolute;inset:3px;border-radius:999px;background:var(--track);}
+  .prog .stop.done{background:var(--brand);border-color:var(--brand);
+    box-shadow:0 0 0 3px var(--brand-soft);}
+  .prog .stop.done::after{display:none;}
+  .prog .stop.start{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:var(--brand);
+    border-color:var(--card);box-shadow:0 0 0 2.5px var(--brand-soft);}
+  .prog .stop.start::after{display:none;}
+  .prog .stop .chk{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;
+    fill:none;stroke:var(--brand-ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;}
+  .prog .stop em{position:absolute;top:15px;left:50%;transform:translateX(-50%);font-style:normal;
+    font-size:10px;line-height:1;font-weight:800;letter-spacing:-.02em;color:var(--mute);
+    white-space:nowrap;}
+  .prog .stop.done em{color:var(--ink-2);}
+  .prog .stop.start em{left:-5px;transform:none;}
+  .prog .stop.fin em{left:auto;right:-5px;transform:none;color:var(--ink-2);font-weight:900;}
+  .prog .flyer{position:absolute;top:48px;left:0;transform:translate(-50%,-100%);margin-top:-8px;
+    width:40px;height:40px;border-radius:999px;background:#fff;border:2px solid var(--brand);
+    box-shadow:0 0 0 4px var(--brand-soft), 0 8px 16px -8px rgba(15,23,42,.45);
+    display:flex;align-items:center;justify-content:center;
+    animation:flybob 3.6s ease-in-out infinite;}
+  .prog .flyer svg{width:31px;height:31px;display:block;}
+  .prog .flyer::after{content:'';position:absolute;bottom:-7px;left:50%;margin-left:-5px;
+    width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
+    border-top:7px solid var(--brand);}
+  @keyframes flybob{0%,100%{transform:translate(-50%,-100%);}50%{transform:translate(-50%,calc(-100% - 3px));}}
+  @media (prefers-reduced-motion:reduce){.prog .flyer{animation:none;}}
   .prog .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;
     margin-top:13px;padding-top:12px;border-top:1px solid var(--line-soft);
     font-size:11.8px;color:var(--mute);font-weight:700;}
@@ -1099,11 +1132,54 @@
     return rows.filter(function(r){ return dparts(r.d); });
   }
 
+  /* 진도 카드의 개념맨 — 4테마 어디서나 또렷하게 보이는 미니 SVG 배지 */
+  var CM_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+    '<path d="M28 32C20 24 12 24 6 30c4 1 5 3 5 5-4 3-5 7-3 11 6-5 13-8 20-9z" fill="#1D4ED8"/>' +
+    '<path d="M28 33c-6-6-12-6-17-1 3 1 4 2 4 4-3 2-4 5-3 8 5-4 10-6 16-7z" fill="#3B82F6"/>' +
+    '<path d="M34 45l-6 8" stroke="#1E3A8A" stroke-width="6.4" stroke-linecap="round"/>' +
+    '<circle cx="27.4" cy="54.2" r="3.6" fill="#132A63"/>' +
+    '<path d="M41 46l-4 9" stroke="#1D4ED8" stroke-width="6.4" stroke-linecap="round"/>' +
+    '<circle cx="36.2" cy="55.6" r="3.6" fill="#132A63"/>' +
+    '<ellipse cx="37" cy="38.5" rx="11.8" ry="9.8" fill="#2563EB"/>' +
+    '<ellipse cx="37" cy="38.5" rx="7.2" ry="6.6" fill="#F7FAFF"/>' +
+    '<path d="M31 44.2h12" stroke="#F5C451" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M44.6 35.4l7.2-6.4" stroke="#2563EB" stroke-width="7" stroke-linecap="round"/>' +
+    '<circle cx="53.4" cy="27.4" r="5.6" fill="#F7FAFF"/>' +
+    '<circle cx="53.4" cy="27.4" r="4.4" fill="#132A63"/>' +
+    '<circle cx="36" cy="22.6" r="12" fill="#FFE2C6"/>' +
+    '<path d="M24.2 22.4C23.6 13.6 29.4 8.2 36 8.2c6.8 0 12.4 5.2 11.9 14.2l-2.6-2.4-1.9 2.6-2.3-2.6-1.9 2.6-2.6-2.6-2 2.6-2.4-2.6-2.1 2.6-2.5-2.6z" fill="#1B2440"/>' +
+    '<path d="M43.6 9.2c2.6-1.6 4.6-1.4 6.4-.2-1.8.6-2.8 1.6-3.4 3z" fill="#1B2440"/>' +
+    '<circle cx="31.6" cy="25" r="2" fill="#1B2440"/>' +
+    '<circle cx="41.4" cy="25" r="2" fill="#1B2440"/>' +
+    '<circle cx="27.4" cy="29.2" r="2.3" fill="#FFB4C4" opacity=".7"/>' +
+    '<circle cx="45.6" cy="29.2" r="2.3" fill="#FFB4C4" opacity=".7"/>' +
+    '<path d="M33.2 30.4c1.5 2.2 4.4 2.2 6 0" stroke="#B4232F" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="49.6" cy="11.8" r="6.2" fill="#FFC53D" stroke="#fff" stroke-width="1.5"/>' +
+    '<text x="49.6" y="16.1" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="9.4" font-weight="900" fill="#1B2440">?</text>' +
+    '<path d="M6 18l4 2.4M4 24h4.4M11.5 13.5l1.6 3.4" stroke="#FFC53D" stroke-width="2.2" stroke-linecap="round"/>' +
+    '</svg>';
+  var CHK_SVG = '<svg class="chk" viewBox="0 0 8 8" aria-hidden="true" focusable="false">' +
+    '<polyline points="1.1,4.2 3.2,6.3 7,1.8"/></svg>';
+
+  /* 가로 여정 한 줄: 철길 + 경유지(마커) + 지금 지점의 개념맨 */
+  function journeyHTML(o){
+    var w = Math.max(0, Math.min(100, Number(o.pct) || 0)), h = '';
+    h += '<div class="jt"><div class="rail"><b style="width:' + w.toFixed(2) + '%"></b></div>';
+    (o.stops || []).forEach(function(st){
+      h += '<span class="stop' + (st.k ? ' ' + st.k : '') + (st.done ? ' done' : '') + '" style="left:' +
+        (Math.max(0, Math.min(100, st.p))).toFixed(2) + '%">' +
+        (st.done ? CHK_SVG : '') + '<em>' + esc(st.label) + '</em></span>';
+    });
+    h += '<span class="flyer" style="left:' + Math.max(3, w).toFixed(2) + '%" aria-hidden="true">' + CM_SVG + '</span>';
+    h += '</div>';
+    return '<div class="jrny" role="img" aria-label="' + esc(o.alt || '이번 달 진도 여정') + '">' + h + '</div>';
+  }
+
   function progressHTML(s){
     var today = todayISO(), t0 = dparts(today).t;
     var rows = syllabusRows(s);
     var course = (s.syllabus && s.syllabus.course) || s.teamLabel || '수업 진도';
-    var done, total, pct, next, remain, sub, besideL, footL, footR;
+    var done, total, pct, next, remain, sub, besideL, footL, footR, stops = [], jAlt = '';
 
     if(rows.length){
       done = rows.filter(function(r){ return r.state === '완료'; }).length;
@@ -1116,6 +1192,18 @@
       besideL = next ? trunc(next.topic || '다음 수업', 16) : '이번 달 진도를 마쳤습니다';
       footL = next ? '다음 수업 <b>' + mdd(next.d) + '</b>' : '이번 달 <b>진도 완료</b>';
       footR = next ? '남은 예정 <b>' + remain + '회</b>' : '<b>' + total + '회</b> 기록';
+
+      /* 경유지: 출발 · 3회 · 5회 · 완주 (390~412px에서 겹치지 않게 4개만) */
+      stops.push({p:0, label:'출발', k:'start'});
+      var seen = {};
+      [Math.round(total / 3), Math.round(total * 2 / 3)].forEach(function(n){
+        if(n >= 1 && n <= total - 1 && !seen[n]){
+          seen[n] = 1;
+          stops.push({p:n * 100 / total, label:n + '회', done:n <= done});
+        }
+      });
+      stops.push({p:100, label:'완주', k:'fin', done:done >= total});
+      jAlt = sub + ', ' + pct + '%, 개념맨은 ' + done + '회 지점에 있습니다.';
     } else {
       var a = (s.summary && s.summary.attendance) || {};
       var attOn = (a.present || 0) + (a.late || 0);
@@ -1129,12 +1217,18 @@
       besideL = !attRec ? '진도표도 준비 중' : (attAbs ? '결석 ' + attAbs + '일' : '지각·결석 없음');
       footL = '수업 기록 <b>' + (a.total || 0) + '일</b>';
       footR = '진도표 <b>준비 중</b>';
+
+      /* 진도표가 없어도 출석 기록으로 같은 여정을 그린다: 출발 → 중간 → 이번 달 */
+      stops.push({p:0, label:'출발', k:'start'});
+      stops.push({p:50, label:'중간', done:pct >= 50});
+      stops.push({p:100, label:'이번 달', k:'fin', done:pct >= 100});
+      jAlt = sub + ', ' + pct + '%';
     }
 
     return '<div class="top"><div class="course">' + esc(course) + '<em>' + esc(sub) + '</em></div></div>' +
       '<div class="nums"><span class="pct">' + pct + '<small>%</small></span>' +
         '<span class="beside">' + esc(besideL) + '</span></div>' +
-      '<div class="track"><i style="width:' + Math.max(2, Math.min(100, pct)) + '%"></i></div>' +
+      journeyHTML({pct:pct, stops:stops, alt:jAlt}) +
       '<div class="foot"><span>' + footL + '</span><span>' + footR + '</span></div>';
   }
 
