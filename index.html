@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-04 (금) 01:11">
+<meta name="dialego-build" content="2026-12-04 (금) 01:14">
 <meta name="theme-color" id="themeColor" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -327,7 +327,9 @@
   .empty b{color:var(--ink-2);}
 
   /* 경유지 보드 — 왼쪽→오른쪽으로 이어지는 가로 스텝 칩 (세로줄 타임라인 아님) */
-  .board{margin:0 0 13px;margin-right:-16px;}
+  .board{margin:0 0 13px;margin-right:-16px;position:relative;}
+  .board:after{content:"";position:absolute;right:0;top:0;bottom:9px;width:28px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,var(--card) 88%);}
   .board .track{display:flex;align-items:stretch;overflow-x:auto;-webkit-overflow-scrolling:touch;
     padding:2px 16px 9px 2px;scrollbar-width:none;}
   .board .track::-webkit-scrollbar{display:none;}
