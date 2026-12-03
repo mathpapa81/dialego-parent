@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-04 (금) 01:09">
+<meta name="dialego-build" content="2026-12-04 (금) 01:11">
 <meta name="theme-color" id="themeColor" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -244,10 +244,10 @@
   .prog .course{font-size:14.5px;font-weight:900;color:var(--ink);letter-spacing:-.02em;line-height:1.35;}
   .prog .course em{display:block;font-style:normal;font-size:11.8px;color:var(--mute);font-weight:700;margin-top:3px;}
   .prog .rbadge{flex:0 0 auto;margin-left:auto;display:flex;flex-direction:column;align-items:center;
-    padding:7px 11px 6px;border-radius:13px;background:var(--brand-soft);color:var(--brand-2);
-    font-size:15px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
+    padding:7px 12px 6px;border-radius:13px;background:var(--brand-soft);color:var(--brand-2);
+    font-size:16px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
     white-space:nowrap;}
-  .prog .rbadge i{font-style:normal;font-size:9.6px;font-weight:800;margin-top:3px;opacity:.72;letter-spacing:0;}
+  .prog .rbadge i{font-style:normal;font-size:9.4px;font-weight:800;margin-top:3px;opacity:.7;letter-spacing:0;}
   .prog .rbadge.wide{font-size:11.2px;padding:9px 11px;letter-spacing:-.02em;}
   .prog .rbadge.wide i{display:none;}
   /* 진도 카드 — 가로 여정: 출발 → 경유지 → 완주 (개념맨이 지금 지점에 떠 있음) */
@@ -1219,7 +1219,7 @@
       next = up[0];
       remain = up.length;
       sub = dparts(rows[0].d).m + '월 진도표 · ' + total + '회 중 ' + done + '회 완료';
-      badge = done + '<i>/' + total + '회</i>';
+      badge = done + '/' + total + '<i>회차</i>';
       footL = '진도율 <b>' + pct + '%</b>';
       if(next){
         footR = '다음 수업 <b>' + mdd(next.d) + '</b> · 남은 <b>' + remain + '회</b>';
@@ -1250,7 +1250,7 @@
       pct = attRec ? Math.round(attOn * 100 / attRec) : 0;
       course = s.teamLabel || '수업 진도';
       sub = attRec ? '출석 체크 ' + attRec + '일 중 ' + attOn + '일 참여' : '출석 기록을 모으는 중';
-      badge = attRec ? ('출석 ' + attOn + '<i>/' + attRec + '일</i>') : '진도 준비 중';
+      badge = attRec ? ('출석 ' + attOn + '/' + attRec + '일') : '진도 준비 중';
       badgeWide = true;
       footL = attRec ? '참여율 <b>' + pct + '%</b>' : '참여율 <b>-</b>';
       footR = '수업 기록 <b>' + (a.total || 0) + '일</b>';
