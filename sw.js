@@ -1,7 +1,7 @@
 /* 디알레고 학부모 앱 서비스워커 (2026-12-03 · 공통주소+전용비밀번호)
    화면은 항상 최신을 받아 오고(네트워크 우선), 오프라인일 때만 마지막 화면을 보여 준다.
    학생 데이터(data/·pdfs/)는 캐시에 남기지 않는다. */
-var CACHE = 'dialego-parent-v3';
+var CACHE = 'dialego-parent-v4';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-32.png'];
 
 self.addEventListener('install', function (e) {
