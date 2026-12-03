@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-04 (금) 00:26">
+<meta name="dialego-build" content="2026-12-04 (금) 00:31">
 <meta name="theme-color" id="themeColor" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -538,7 +538,7 @@
         <div id="homeGoals"></div>
       </div>
       <div class="card">
-        <h3><i class="ic" data-ic="calendar"></i>이번 달 수업 <span class="right" id="homeRecDate"></span></h3>
+        <h3><i class="ic" data-ic="calendar"></i>최근 수업 · 예정 <span class="right" id="homeRecDate"></span></h3>
         <div class="subline" id="homeRecSub"></div>
         <div id="homeRecs"></div>
       </div>
@@ -559,7 +559,7 @@
         <div id="recHw"></div>
       </div>
       <div class="card">
-        <h3><i class="ic" data-ic="calendar"></i>수업 기록 <span class="right">최근 순</span></h3>
+        <h3><i class="ic" data-ic="calendar"></i>수업 기록 <span class="right">시간순</span></h3>
         <div id="recList"></div>
       </div>
       <p class="foot-note">기록은 수업 직후 원장님이 직접 남긴 내용을 학부모님께 맞게 정리한 것입니다.</p>
@@ -1118,13 +1118,16 @@
       footR = next ? '남은 예정 <b>' + remain + '회</b>' : '<b>' + total + '회</b> 기록';
     } else {
       var a = (s.summary && s.summary.attendance) || {};
-      total = a.total || 0;
-      done = (a.present || 0) + (a.late || 0);
-      pct = total ? Math.round(done * 100 / total) : 0;
+      var attOn = (a.present || 0) + (a.late || 0);
+      var attRec = attOn + (a.absent || 0);
+      var attAbs = a.absent || 0;
+      total = attRec;
+      done = attOn;
+      pct = attRec ? Math.round(attOn * 100 / attRec) : 0;
       course = s.teamLabel || '수업 진도';
-      sub = total ? '수업 ' + total + '일 중 ' + done + '일 참여' : '기록을 모으는 중';
-      besideL = total ? '출석 ' + done + '일' : '진도표를 준비하고 있습니다';
-      footL = '수업 기록 <b>' + total + '일</b>';
+      sub = attRec ? '출석 체크 ' + attRec + '일 중 ' + attOn + '일 참여' : '출석 기록을 모으는 중';
+      besideL = !attRec ? '진도표도 준비 중' : (attAbs ? '결석 ' + attAbs + '일' : '지각·결석 없음');
+      footL = '수업 기록 <b>' + (a.total || 0) + '일</b>';
       footR = '진도표 <b>준비 중</b>';
     }
 
@@ -1145,22 +1148,23 @@
     var bits = [];
     if(thisM.length) bits.push('이번 달 수업 <b>' + thisM.length + '회</b> 기록');
     if(up.length) bits.push('예정 <b>' + up.length + '회</b>');
-    if(!bits.length) return '기록이 쌓이는 대로 시간순으로 보여 드립니다.';
+    if(!bits.length) return '최근 수업 기록을 시간순으로 보여 드립니다.';
     return bits.join(' · ');
   }
 
   function statsHTML(s){
     var sm = s.summary || {}, a = sm.attendance || {};
     var out = [];
-    var attTotal = a.total || 0, attOn = (a.present || 0) + (a.late || 0);
-    out.push(statCard('출석', attTotal ? attTotal + '일' : '기록 없음',
-      attTotal ? attDesc(a) : '수업이 기록되면 채워집니다',
-      attTotal ? Math.round(attOn * 100 / attTotal) : null));
+    var attOn = (a.present || 0) + (a.late || 0);
+    var attRec = attOn + (a.absent || 0);
+    out.push(statCard('출석', attOn ? attOn + '일' : '기록 없음',
+      attRec ? ('출석 체크 ' + attRec + '일' + (a.absent ? ' · 결석 ' + a.absent + '일' : '')) : '출석이 기록되면 채워집니다',
+      attRec ? Math.round(attOn * 100 / attRec) : null));
 
     var hwRate = null, hl = sm.homeworkLabel || '';
     var hm = /^(\d+)\s*\/\s*(\d+)/.exec(hl);
     if(hm && +hm[2] > 0) hwRate = Math.round(+hm[1] * 100 / +hm[2]);
-    out.push(statCard('숙제', hl || '기록 없음', sm.homeworkDesc || '숙제가 나가면 여기에 표시됩니다', hwRate));
+    out.push(statCard('숙제', hl || '기록 없음', sm.homeworkDesc || '숙제가 나가면 표시됩니다', hwRate));
 
     var note = sm.note || '기록 없음';
     var noteRate = null;
