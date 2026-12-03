@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-04 (금) 01:03">
+<meta name="dialego-build" content="2026-12-04 (금) 01:09">
 <meta name="theme-color" id="themeColor" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -243,12 +243,13 @@
   .prog .top{display:flex;align-items:flex-start;gap:10px;}
   .prog .course{font-size:14.5px;font-weight:900;color:var(--ink);letter-spacing:-.02em;line-height:1.35;}
   .prog .course em{display:block;font-style:normal;font-size:11.8px;color:var(--mute);font-weight:700;margin-top:3px;}
-  .prog .nums{display:flex;align-items:flex-end;gap:9px;margin:14px 0 0;}
-  .prog .pct{font-size:40px;line-height:.95;font-weight:900;letter-spacing:-.045em;color:var(--brand);
-    font-variant-numeric:tabular-nums;}
-  .prog .pct small{font-size:20px;font-weight:900;letter-spacing:0;}
-  .prog .beside{font-size:12.4px;color:var(--ink-2);font-weight:700;line-height:1.45;padding-bottom:3px;
-    word-break:keep-all;}
+  .prog .rbadge{flex:0 0 auto;margin-left:auto;display:flex;flex-direction:column;align-items:center;
+    padding:7px 11px 6px;border-radius:13px;background:var(--brand-soft);color:var(--brand-2);
+    font-size:15px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
+    white-space:nowrap;}
+  .prog .rbadge i{font-style:normal;font-size:9.6px;font-weight:800;margin-top:3px;opacity:.72;letter-spacing:0;}
+  .prog .rbadge.wide{font-size:11.2px;padding:9px 11px;letter-spacing:-.02em;}
+  .prog .rbadge.wide i{display:none;}
   /* 진도 카드 — 가로 여정: 출발 → 경유지 → 완주 (개념맨이 지금 지점에 떠 있음) */
   .prog .jrny{position:relative;height:80px;margin:10px 0 0;}
   .prog .jt{position:absolute;left:9px;right:9px;top:0;bottom:0;}
@@ -285,10 +286,16 @@
     border-top:7px solid var(--brand);}
   @keyframes flybob{0%,100%{transform:translate(-50%,-100%);}50%{transform:translate(-50%,calc(-100% - 3px));}}
   @media (prefers-reduced-motion:reduce){.prog .flyer{animation:none;}}
-  .prog .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;
-    margin-top:13px;padding-top:12px;border-top:1px solid var(--line-soft);
-    font-size:11.8px;color:var(--mute);font-weight:700;}
-  .prog .foot b{color:var(--ink);font-weight:900;}
+  .prog .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+    margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);
+    font-size:11.4px;color:var(--mute);font-weight:700;line-height:1.45;}
+  .prog .foot .fl{flex:0 0 auto;word-break:keep-all;}
+  .prog .foot .fl b{font-size:14px;color:var(--brand-2);font-weight:900;letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums;}
+  .prog .foot .fr{margin-left:auto;text-align:right;min-width:0;}
+  .prog .foot .fr b{color:var(--ink);font-weight:900;}
+  .prog .foot .fr em{display:block;font-style:normal;font-size:10.6px;font-weight:700;color:var(--mute);
+    margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;margin-left:auto;}
 
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0;}
   .stat{padding:14px 14px 13px;border-radius:18px;background:var(--card);border:1px solid var(--line);
@@ -319,31 +326,55 @@
   }
   .empty b{color:var(--ink-2);}
 
-  /* 세로 타임라인 */
-  .tl{margin-top:2px;}
-  .tl-item{display:grid;grid-template-columns:46px 14px minmax(0,1fr);gap:10px;padding:0 0 16px;}
-  .tl-item:last-child{padding-bottom:0;}
-  .tl-item .when{text-align:right;padding-top:0;line-height:1.2;}
-  .tl-item .when b{display:block;font-size:12.6px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;
+  /* 경유지 보드 — 왼쪽→오른쪽으로 이어지는 가로 스텝 칩 (세로줄 타임라인 아님) */
+  .board{margin:0 0 13px;margin-right:-16px;}
+  .board .track{display:flex;align-items:stretch;overflow-x:auto;-webkit-overflow-scrolling:touch;
+    padding:2px 16px 9px 2px;scrollbar-width:none;}
+  .board .track::-webkit-scrollbar{display:none;}
+  .stp{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
+    min-width:76px;padding:8px 11px 9px;border-radius:14px;
+    background:var(--card-2);border:1px solid var(--line-soft);}
+  .stp + .stp{margin-left:16px;position:relative;}
+  .stp + .stp:before{content:"";position:absolute;left:-16px;top:50%;width:16px;height:2px;
+    margin-top:-1px;background:var(--line);}
+  .stp em{font-style:normal;font-size:10.6px;font-weight:800;color:var(--mute);line-height:1.2;
+    font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;}
+  .stp b{font-size:11.6px;font-weight:900;color:var(--ink-2);line-height:1.3;white-space:nowrap;
     letter-spacing:-.02em;}
-  .tl-item .when em{display:block;font-style:normal;font-size:10.4px;color:var(--mute);font-weight:700;margin-top:2px;}
-  .tl-item .rail{position:relative;}
-  .tl-item .rail .dot{position:absolute;left:50%;top:4px;width:11px;height:11px;border-radius:50%;
-    transform:translateX(-50%);background:var(--track);box-shadow:0 0 0 3px var(--card);}
-  .tl-item.done .rail .dot{background:var(--brand);}
-  .tl-item.next .rail .dot{background:var(--card);border:2.5px solid var(--brand);box-shadow:0 0 0 2px var(--card);}
-  .tl-item.today .rail .dot{background:var(--card);border:3px solid var(--brand);
-    box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--brand-soft);}
-  .tl-item.missed .rail .dot{background:var(--danger-soft);border:2px solid var(--danger);box-shadow:0 0 0 2px var(--card);}
-  .tl-item .rail:after{content:"";position:absolute;left:50%;top:17px;bottom:-16px;width:2px;
-    background:var(--line);transform:translateX(-50%);}
-  .tl-item:last-child .rail:after{display:none;}
-  .tl-item .body{min-width:0;}
-  .tl-item .title{display:block;font-size:13.4px;font-weight:800;color:var(--ink);line-height:1.45;
+  .stp.done{background:var(--brand-soft);border-color:transparent;}
+  .stp.done em{color:var(--brand-2);opacity:.72;}
+  .stp.done b{color:var(--brand-2);}
+  .stp.today{background:var(--card);border:1.5px solid var(--brand);box-shadow:0 0 0 3px var(--brand-soft);}
+  .stp.today em{color:var(--brand-2);}
+  .stp.today b{color:var(--brand-2);}
+
+  /* 수업 라운드 카드 — 날짜·요일 pill 이 카드 머리에 가로로 놓인다 */
+  .rcs{display:block;}
+  .rc{position:relative;padding:12px 13px 12px;border-radius:16px;background:var(--card-2);
+    border:1px solid var(--line-soft);}
+  .rc + .rc{margin-top:9px;}
+  .rc .hd{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 7px;}
+  .rc .dt{font-size:11.2px;font-weight:900;color:var(--brand-2);background:var(--brand-soft);
+    padding:2px 8px;border-radius:8px;line-height:1.5;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+  .rc .st{font-size:10.2px;font-weight:900;padding:2px 7px;border-radius:999px;line-height:1.5;
+    background:var(--chip);color:var(--mute);}
+  .rc .st.ok{background:var(--ok-soft);color:var(--ok);}
+  .rc .st.now{background:var(--brand-soft);color:var(--brand-2);}
+  .rc .st.soon{background:var(--chip);color:var(--ink-2);}
+  .rc .st.miss{background:var(--danger-soft);color:var(--danger);}
+  .rc .no{margin-left:auto;font-size:10.4px;font-weight:900;color:var(--mute);white-space:nowrap;}
+  .rc .ti{display:block;font-size:13.2px;font-weight:800;color:var(--ink);line-height:1.5;
     word-break:keep-all;letter-spacing:-.02em;}
-  .tl-item.today .title{color:var(--brand-2);}
-  .tl-item .sub{display:block;font-size:11.4px;color:var(--mute);font-weight:700;margin-top:2px;line-height:1.5;}
-  .tl-item .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+  .rc .bdg{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+  .rc .nx{margin-top:9px;padding:8px 10px;border-radius:11px;background:var(--card);
+    border:1px solid var(--line-soft);font-size:11.4px;font-weight:700;color:var(--ink-2);
+    line-height:1.55;word-break:keep-all;}
+  .rc .nx b{color:var(--brand-2);font-weight:900;}
+  .rc.done .nx{background:var(--card);}
+  .rc.up{background:var(--card);border-style:dashed;border-color:var(--line);}
+  .rc.up .nx{background:var(--card-2);}
+  .rc.now{background:var(--card);border:1.5px solid var(--brand);box-shadow:0 0 0 3px var(--brand-soft);}
+
   .badge{font-size:10.4px;font-weight:800;padding:2px 7px;border-radius:8px;background:var(--chip);color:var(--ink-2);
     border:1px solid transparent;line-height:1.5;}
   .badge.ok{background:var(--ok-soft);color:var(--ok);}
@@ -468,8 +499,6 @@
   .ic{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;color:var(--brand);}
   .ic svg{display:block;width:17px;height:17px;}
   .card > h3 .ic{margin-top:-1px;}
-  .tl-item .nx{display:block;font-size:11.4px;color:var(--brand-2);font-weight:700;margin-top:6px;line-height:1.5;
-    word-break:keep-all;}
   .toast{
     position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
     z-index:80;max-width:88%;padding:11px 15px;border-radius:13px;font-size:12.6px;font-weight:700;
@@ -1099,14 +1128,14 @@
 
     $('homeNote').innerHTML = paragraph(s.teacherNote, s.teacherNoteEmpty);
     $('homeGoals').innerHTML = goalsHTML(s.followups);
-    $('homeRecs').innerHTML = timelineHTML(s, {max:7});
+    $('homeRecs').innerHTML = boardHTML(s, {max:7});
     $('homeRecDate').textContent = (s.records && s.records.length) ? md(s.records[0].d) + ' 기준' : '';
     $('homeRecSub').innerHTML = monthSummary(s);
 
     /* 기록 */
     $('recNote').innerHTML = paragraph(s.teacherNote, s.teacherNoteEmpty);
     $('recHw').innerHTML = homeworkHTML(s.homework);
-    $('recList').innerHTML = timelineHTML(s, {max:60, plan:false});
+    $('recList').innerHTML = boardHTML(s, {max:60, plan:false, board:false});
 
     /* 성적 */
     var sc = s.scores || {};
@@ -1179,7 +1208,8 @@
     var today = todayISO(), t0 = dparts(today).t;
     var rows = syllabusRows(s);
     var course = (s.syllabus && s.syllabus.course) || s.teamLabel || '수업 진도';
-    var done, total, pct, next, remain, sub, besideL, footL, footR, stops = [], jAlt = '';
+    var done, total, pct, next, remain, sub, badge, badgeWide = false,
+        footL, footR, nextTopic = '', stops = [], jAlt = '';
 
     if(rows.length){
       done = rows.filter(function(r){ return r.state === '완료'; }).length;
@@ -1189,9 +1219,15 @@
       next = up[0];
       remain = up.length;
       sub = dparts(rows[0].d).m + '월 진도표 · ' + total + '회 중 ' + done + '회 완료';
-      besideL = next ? trunc(next.topic || '다음 수업', 16) : '이번 달 진도를 마쳤습니다';
-      footL = next ? '다음 수업 <b>' + mdd(next.d) + '</b>' : '이번 달 <b>진도 완료</b>';
-      footR = next ? '남은 예정 <b>' + remain + '회</b>' : '<b>' + total + '회</b> 기록';
+      badge = done + '<i>/' + total + '회</i>';
+      footL = '진도율 <b>' + pct + '%</b>';
+      if(next){
+        footR = '다음 수업 <b>' + mdd(next.d) + '</b> · 남은 <b>' + remain + '회</b>';
+        nextTopic = next.topic || '';
+      } else {
+        footR = '이번 달 <b>진도 완료</b>';
+        nextTopic = total + '회 모두 마쳤습니다';
+      }
 
       /* 경유지: 출발 · 3회 · 5회 · 완주 (390~412px에서 겹치지 않게 4개만) */
       stops.push({p:0, label:'출발', k:'start'});
@@ -1214,9 +1250,11 @@
       pct = attRec ? Math.round(attOn * 100 / attRec) : 0;
       course = s.teamLabel || '수업 진도';
       sub = attRec ? '출석 체크 ' + attRec + '일 중 ' + attOn + '일 참여' : '출석 기록을 모으는 중';
-      besideL = !attRec ? '진도표도 준비 중' : (attAbs ? '결석 ' + attAbs + '일' : '지각·결석 없음');
-      footL = '수업 기록 <b>' + (a.total || 0) + '일</b>';
-      footR = '진도표 <b>준비 중</b>';
+      badge = attRec ? ('출석 ' + attOn + '<i>/' + attRec + '일</i>') : '진도 준비 중';
+      badgeWide = true;
+      footL = attRec ? '참여율 <b>' + pct + '%</b>' : '참여율 <b>-</b>';
+      footR = '수업 기록 <b>' + (a.total || 0) + '일</b>';
+      nextTopic = attAbs ? '결석 ' + attAbs + '일은 보강으로 보완합니다' : '진도표는 준비 중입니다';
 
       /* 진도표가 없어도 출석 기록으로 같은 여정을 그린다: 출발 → 중간 → 이번 달 */
       stops.push({p:0, label:'출발', k:'start'});
@@ -1225,11 +1263,11 @@
       jAlt = sub + ', ' + pct + '%';
     }
 
-    return '<div class="top"><div class="course">' + esc(course) + '<em>' + esc(sub) + '</em></div></div>' +
-      '<div class="nums"><span class="pct">' + pct + '<small>%</small></span>' +
-        '<span class="beside">' + esc(besideL) + '</span></div>' +
+    return '<div class="top"><div class="course">' + esc(course) + '<em>' + esc(sub) + '</em></div>' +
+        '<span class="rbadge' + (badgeWide ? ' wide' : '') + '">' + badge + '</span></div>' +
       journeyHTML({pct:pct, stops:stops, alt:jAlt}) +
-      '<div class="foot"><span>' + footL + '</span><span>' + footR + '</span></div>';
+      '<div class="foot"><span class="fl">' + footL + '</span><span class="fr">' + footR +
+        (nextTopic ? '<em>' + esc(trunc(nextTopic, 24)) + '</em>' : '') + '</span></div>';
   }
 
   function monthSummary(s){
@@ -1307,11 +1345,8 @@
     }).join('');
   }
 
-  /* ---------- 세로 타임라인 (수업 기록 + 예정) ---------- */
-  function timelineHTML(s, opt){
-    opt = opt || {};
-    var max = opt.max || 8, withPlan = opt.plan !== false;
-    var today = todayISO(), t0 = dparts(today);
+  /* ---------- 수업 보드 (가로 경유지 칩 + 라운드 카드) ---------- */
+  function boardItems(s, withPlan, t0){
     var items = [];
     (s.records || []).forEach(function(r){
       if(dparts(r.d)) items.push({d: r.d, rec: r});
@@ -1322,10 +1357,79 @@
         if(r.state !== '완료' && dparts(r.d).t >= t0.t) items.push({d: r.d, plan: r});
       });
     }
+    items.sort(function(x, y){ return dparts(x.d).t - dparts(y.d).t; });
+    return items;
+  }
+
+  /* 가로 스텝 칩: 최근 완료 2회 → 다음 예정 3회 */
+  function stepBoardHTML(items, today){
+    var past = items.filter(function(x){ return x.rec; }).slice(-2);
+    var soon = items.filter(function(x){ return x.plan; }).slice(0, 3);
+    var chips = [];
+    past.forEach(function(it){
+      var p = dparts(it.d);
+      chips.push('<span class="stp done" role="listitem"><em>' + p.m + '/' + p.d + ' ' + p.dow + '</em>' +
+        '<b>✓ ' + (it.rec.k === '클리닉' ? '클리닉' : '수업 완료') + '</b></span>');
+    });
+    soon.forEach(function(it){
+      var p = dparts(it.d), dd = dayDiff(today, it.d);
+      var label = dd === 0 ? '오늘 수업' : 'D-' + dd;
+      var n = it.plan.n && String(it.plan.n).trim() !== '-' ? String(it.plan.n).trim() : '';
+      if(n) label += ' · ' + (/회$/.test(n) ? n : n + '회');
+      chips.push('<span class="stp' + (dd === 0 ? ' today' : '') + '" role="listitem"><em>' +
+        p.m + '/' + p.d + ' ' + p.dow + '</em><b>' + esc(label) + '</b></span>');
+    });
+    if(!chips.length) return '';
+    return '<div class="board"><div class="track" role="list">' + chips.join('') + '</div></div>';
+  }
+
+  function recCardHTML(it, today){
+    var p = dparts(it.d), sameDay = (it.d === today);
+    var cls = 'rc', ti = '', nx = '', no = '';
+    var hd = '<span class="dt">' + p.m + '/' + p.d + ' ' + p.dow + '</span>';
+    var bdg = [];
+
+    if(it.rec){
+      var r = it.rec;
+      cls += ' done';
+      hd += '<span class="st ok">수업 완료</span>';
+      if(r.k === '클리닉') hd += '<span class="st">클리닉</span>';
+      if(r.att) hd += '<span class="st miss">' + esc(r.att) + '</span>';
+      ti = r.body ? trunc(r.body, 62) : (r.k === '클리닉' ? '클리닉 수업에 참여했습니다.' : '수업에 참여했습니다.');
+      if(r.hw) bdg.push([r.hw === '완료' ? 'ok' : 'warn', '숙제 ' + r.hw]);
+      if(r.note) bdg.push([r.note.indexOf('완료') >= 0 ? 'ok' : 'warn', '노트 ' + r.note]);
+      if(r.test) bdg.push(['brand', '시험 ' + r.test.p + '%']);
+      if(r.next) nx = '<div class="nx"><b>다음 확인</b> · ' + esc(trunc(r.next, 46)) + '</div>';
+    } else {
+      var pl = it.plan;
+      cls += sameDay ? ' now' : ' up';
+      hd += '<span class="st ' + (sameDay ? 'now' : 'soon') + '">' +
+        (sameDay ? '오늘 수업' : 'D-' + dayDiff(today, it.d)) + '</span>';
+      if(pl.state === '진행중') hd += '<span class="st now">진행중</span>';
+      if(pl.n && String(pl.n).trim() !== '-'){
+        var nn = String(pl.n).trim();
+        no = /회$/.test(nn) ? nn : nn + '회';
+      }
+      ti = pl.topic || '수업 예정';
+      if(pl.goal) nx = '<div class="nx"><b>수업 목표</b> · ' + esc(trunc(pl.goal, 50)) + '</div>';
+    }
+
+    return '<div class="' + cls + '"><div class="hd">' + hd +
+        (no ? '<span class="no">' + esc(no) + '</span>' : '') + '</div>' +
+      '<b class="ti">' + esc(ti) + '</b>' +
+      (bdg.length ? '<div class="bdg">' + bdg.map(function(b){
+        return '<span class="badge ' + b[0] + '">' + esc(b[1]) + '</span>';
+      }).join('') + '</div>' : '') + nx + '</div>';
+  }
+
+  function boardHTML(s, opt){
+    opt = opt || {};
+    var max = opt.max || 8, withPlan = opt.plan !== false;
+    var today = todayISO(), t0 = dparts(today);
+    var items = boardItems(s, withPlan, t0);
     if(!items.length){
       return emptyBox('아직 등록된 수업 기록이 없습니다.', '다음 수업부터 기록이 쌓이는 대로 보여 드리겠습니다.');
     }
-    items.sort(function(x, y){ return dparts(x.d).t - dparts(y.d).t; });
 
     var idx = items.length, i;
     for(i = 0; i < items.length; i++){
@@ -1334,44 +1438,9 @@
     var start = (idx >= items.length) ? Math.max(0, items.length - max) : Math.max(0, idx - 2);
     var view = items.slice(start, start + max);
 
-    return '<div class="tl">' + view.map(function(it){
-      var p = dparts(it.d), sameDay = (it.d === today), past = p.t < t0.t;
-      var cls = 'tl-item', title = '', sub = '', badges = [], nx = '';
-
-      if(it.rec){
-        var r = it.rec;
-        cls += ' done';
-        title = r.body ? trunc(r.body, 44) : (r.k === '클리닉' ? '클리닉 수업에 참여했습니다.' : '수업에 참여했습니다.');
-        if(r.k === '클리닉') badges.push(['mute', '클리닉']);
-        if(r.hw) badges.push([r.hw === '완료' ? 'ok' : 'warn', '숙제 ' + r.hw]);
-        if(r.note) badges.push([r.note.indexOf('완료') >= 0 ? 'ok' : 'warn', '노트 ' + r.note]);
-        if(r.att) badges.push(['warn', r.att]);
-        if(r.test) badges.push(['brand', '시험 ' + r.test.p + '%']);
-        sub = '✓ 수업 완료';
-        nx = r.next ? '다음 확인 · ' + trunc(r.next, 30) : '';
-      } else {
-        var pl = it.plan;
-        title = pl.topic || '수업 예정';
-        if(sameDay){ cls += ' today'; sub = '오늘 수업'; }
-        else { cls += ' next'; sub = 'D-' + dayDiff(today, it.d); }
-        if(pl.n && pl.n !== '-'){
-          var nn = String(pl.n).trim();
-          badges.push(['mute', /회$/.test(nn) ? nn : nn + '회']);
-        }
-        if(pl.state === '진행중') badges.push(['brand', '진행중']);
-      }
-
-      return '<div class="' + cls + '">' +
-        '<div class="when"><b>' + p.m + '/' + p.d + '</b><em>' + p.dow + '</em></div>' +
-        '<div class="rail"><i class="dot"></i></div>' +
-        '<div class="body"><b class="title">' + esc(title) + '</b>' +
-          (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') +
-          (badges.length ? '<span class="badges">' + badges.map(function(b){
-            return '<span class="badge ' + b[0] + '">' + esc(b[1]) + '</span>';
-          }).join('') + '</span>' : '') +
-          (nx ? '<span class="nx">' + esc(nx) + '</span>' : '') +
-        '</div></div>';
-    }).join('') + '</div>';
+    var out = (opt.board === false) ? '' : stepBoardHTML(items, today);
+    out += '<div class="rcs">' + view.map(function(it){ return recCardHTML(it, today); }).join('') + '</div>';
+    return out;
   }
 
   function homeworkHTML(list){
