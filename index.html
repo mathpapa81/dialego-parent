@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-04 (금) 00:20">
+<meta name="dialego-build" content="2026-12-04 (금) 00:24">
 <meta name="theme-color" id="themeColor" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -123,8 +123,9 @@
     border-radius:24px 24px 0 0;border-top:1px solid var(--line);
     padding:6px 16px calc(16px + env(safe-area-inset-bottom,0px));
     box-shadow:0 -20px 50px -30px rgba(0,0,0,.55);
-    transform:translateY(103%);transition:transform .28s cubic-bezier(.22,.85,.24,1);}
-  .sheet.on{transform:none;}
+    transform:translateY(103%);visibility:hidden;
+    transition:transform .28s cubic-bezier(.22,.85,.24,1), visibility 0s linear .28s;}
+  .sheet.on{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.22,.85,.24,1);}
   .sheet-grip{width:38px;height:4px;border-radius:9px;background:var(--line);margin:8px auto 12px;}
   .sheet-head{padding:0 4px 10px;}
   .sheet-head h2{margin:0;font-size:16.5px;font-weight:900;letter-spacing:-.02em;}
@@ -727,10 +728,10 @@
     if(!box) return;
     box.innerHTML = THEME_ORDER.map(function(k){
       var t = THEMES[k];
-      return '<button type="button" class="theme-row' + (k === CUR ? ' on' : '') + '" data-theme-pick="' + k + '">' +
+      return '<button type="button" class="theme-row' + (k === CUR ? ' on' : '') + '" data-theme-pick="' + k + '" aria-pressed="' + (k === CUR ? 'true' : 'false') + '">' +
         '<span class="sw" style="background:' + t.sw + '"></span>' +
         '<span class="tx"><b>' + t.label + '</b><em>' + t.desc + '</em></span>' +
-        '<span class="ck">✓</span></button>';
+        '<span class="ck" aria-hidden="true">✓</span></button>';
     }).join('');
   }
 
@@ -741,7 +742,9 @@
     });
     var rows = document.querySelectorAll('.theme-row');
     Array.prototype.forEach.call(rows, function(el){
-      el.classList.toggle('on', el.getAttribute('data-theme-pick') === CUR);
+      var on = el.getAttribute('data-theme-pick') === CUR;
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
   function applyTheme(name){
@@ -755,15 +758,22 @@
     if(D) render();               // 그래프 색까지 새 테마로 다시 그린다
   }
 
+  var sheetOpener = null;
   function openSheet(){
+    sheetOpener = document.activeElement;
     buildThemeList();
     paintSwatches();
     $('sheetMask').classList.add('on');
     $('themeSheet').classList.add('on');
+    setTimeout(function(){
+      var el = document.querySelector('.theme-row.on') || document.querySelector('.theme-row');
+      try{ if(el) el.focus({preventScroll:true}); }catch(e){}
+    }, 80);
   }
   function closeSheet(){
     $('sheetMask').classList.remove('on');
     $('themeSheet').classList.remove('on');
+    try{ if(sheetOpener && sheetOpener.focus) sheetOpener.focus({preventScroll:true}); }catch(e){}
   }
 
   (function initTheme(){
@@ -782,7 +792,6 @@
       var row = e.target && e.target.closest ? e.target.closest('[data-theme-pick]') : null;
       if(!row) return;
       applyTheme(row.getAttribute('data-theme-pick'));
-      toast('화면 테마 · ' + themeInfo().label + ' 테마로 바뀌었습니다.');
     });
   })();
 
@@ -1446,7 +1455,9 @@
   }
   function pdfName(){
     var r = (D.reports || [])[0] || {};
-    return (D.name || '학생') + '_' + (r.fileName || '학습보고서.pdf');
+    var f = r.fileName || '학습보고서.pdf';
+    var nm = D.name || '학생';
+    return f.indexOf(nm) === 0 ? f : (nm + '_' + f);
   }
   function openPdf(){
     var msg = $('pdfMsg');
