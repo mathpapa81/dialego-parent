@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-03 (목) 14:26">
+<meta name="dialego-build" content="2026-12-03 (목) 14:33">
 <meta name="theme-color" content="#111524">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -58,15 +58,20 @@
   }
   .card-gate h2{margin:0 0 6px;font-size:15.5px;font-weight:800;}
   .card-gate p.hint{margin:0 0 16px;font-size:12.8px;color:var(--mute);line-height:1.6;}
-  .pinwrap{display:flex;gap:9px;justify-content:space-between;margin:0 0 14px;}
+  .pinwrap{display:block;margin:0 0 14px;}
   .pinwrap input{
-    appearance:none;width:100%;height:56px;text-align:center;
-    font-size:22px;font-weight:800;letter-spacing:.14em;color:var(--ink);
+    appearance:none;width:100%;height:58px;text-align:center;text-transform:uppercase;
+    font-size:20px;font-weight:800;letter-spacing:.24em;color:var(--ink);
     background:rgba(5,7,14,.42);border:1px solid var(--line-soft);border-radius:13px;
     outline:none;transition:.15s;
   }
   .pinwrap input:focus{border-color:rgba(124,243,208,.55);box-shadow:0 0 0 3px rgba(124,243,208,.12);}
-  .pinwrap input::placeholder{color:rgba(233,237,248,.22);letter-spacing:.1em;}
+  .pinwrap input::placeholder{
+    color:rgba(233,237,248,.24);letter-spacing:.02em;font-size:13.6px;font-weight:700;text-transform:none;
+  }
+  .pinwrap input:disabled{opacity:.5;}
+  .lockfoot{max-width:640px;margin:6px auto 0;padding:0 16px;}
+  .lockfoot .btn{width:100%;flex:none;height:42px;font-size:12.8px;}
   .btn-main{
     appearance:none;width:100%;height:50px;border-radius:13px;border:0;cursor:pointer;
     background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#22190A;
@@ -277,7 +282,7 @@
 </head>
 <body class="locked">
 
-<!-- ================= 비밀번호 입력 ================= -->
+<!-- ================= 전용 비밀번호 입력 ================= -->
 <div id="gate" class="gate">
   <div class="brand">
     <img class="logo" src="icon-192.png" alt="디알레고매쓰랩">
@@ -285,16 +290,17 @@
     <p class="sub">학부모 학습 안내</p>
   </div>
   <form id="gateForm" class="card-gate" autocomplete="off">
-    <h2 id="gateTitle">학생 전용 페이지입니다</h2>
-    <p class="hint" id="gateHint">안내받으신 <b>4자리 비밀번호</b>를 입력해 주세요.<br>어머님 휴대폰 번호 뒷 4자리입니다.</p>
+    <h2 id="gateTitle">전용 비밀번호로 시작하기</h2>
+    <p class="hint" id="gateHint">학원에서 안내받으신 <b>전용 비밀번호 6자리</b>를 입력해 주세요.<br>영문은 대소문자를 구분하지 않습니다.</p>
     <div class="pinwrap">
-      <input id="pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4"
-             placeholder="••••" aria-label="4자리 비밀번호" autocomplete="one-time-code">
+      <input id="code" type="text" inputmode="text" maxlength="8"
+             placeholder="전용 비밀번호 6자리" aria-label="전용 비밀번호 6자리"
+             autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
     </div>
     <button class="btn-main" id="gateBtn" type="submit">열기</button>
     <p class="msg" id="gateMsg"></p>
   </form>
-  <p class="foot">전용 링크와 비밀번호는 <b>학생 한 명에게만</b> 발송된 것입니다.<br>링크나 비밀번호를 잊으셨다면 학원으로 연락 주세요.</p>
+  <p class="foot">전용 비밀번호는 <b>학생 한 분께만</b> 발급되었습니다.<br>잊으셨다면 학원으로 연락해 주세요.</p>
 </div>
 
 <!-- ================= 앱 ================= -->
@@ -405,6 +411,10 @@
     <button data-go="reports"><i>📄</i>보고서</button>
     <button data-go="guide"><i>📅</i>안내</button>
   </nav>
+
+  <div class="lockfoot">
+    <button class="btn" id="lockBtn2" type="button">🔒 잠그기 (다른 사람이 볼 수 없게 닫기)</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -414,10 +424,10 @@
   'use strict';
   var $ = function(id){ return document.getElementById(id); };
   var D = null;                 // 복호화된 학생 데이터
-  var TOKEN = '';
-  var PIN = '';
+  var CODE = '';                // 전용 비밀번호(대문자 정규화)
+  var LOOKUP = '';              // SHA-256("dialego-parent-lookup-v1:"+CODE)[:32]
   var pdfUrl = null;
-  var SS_KEY = 'dialego-parent-session';
+  var SS_KEY = 'dialego-parent-session-v2';
 
   /* ---------- 공통 ---------- */
   function esc(v){
@@ -451,24 +461,33 @@
   function pctColor(p){ return p>=80 ? 'var(--mint)' : (p>=60 ? 'var(--gold)' : 'var(--danger)'); }
 
   /* ---------- 암호 해제 ---------- */
-  function getToken(){
-    var m = /[?&]t=([A-Za-z0-9_-]{16,})/.exec(location.search + '&' + location.hash);
-    return m ? m[1] : '';
+  function normCode(v){
+    return String(v == null ? '' : v).replace(/[\s\-_]+/g, '').toUpperCase();
   }
-  function deriveKey(pin, salt){
+  function sha256hex(str){
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
+      var b = new Uint8Array(buf), out = '', i;
+      for(i = 0; i < b.length; i++) out += ('0' + b[i].toString(16)).slice(-2);
+      return out;
+    });
+  }
+  function lookupFor(code){
+    return sha256hex('dialego-parent-lookup-v1:' + code).then(function(h){ return h.slice(0, 32); });
+  }
+  function deriveKey(code, salt){
     var enc = new TextEncoder();
-    return crypto.subtle.importKey('raw', enc.encode(pin), {name:'PBKDF2'}, false, ['deriveKey'])
+    return crypto.subtle.importKey('raw', enc.encode(code), {name:'PBKDF2'}, false, ['deriveKey'])
       .then(function(base){
         return crypto.subtle.deriveKey(
           {name:'PBKDF2', salt:salt, iterations:100000, hash:'SHA-256'},
           base, {name:'AES-GCM', length:256}, false, ['decrypt']);
       });
   }
-  function decryptJson(env, pin){
+  function aadFor(lk){ return new TextEncoder().encode('dialego-parent:v1:' + lk); }
+  function decryptJson(env, code, lk){
     var salt = unb64(env.salt), iv = unb64(env.iv), ct = unb64(env.ct);
-    var aad = new TextEncoder().encode('dialego-parent:v1:' + TOKEN);
-    return deriveKey(pin, salt).then(function(key){
-      return crypto.subtle.decrypt({name:'AES-GCM', iv:iv, additionalData:aad, tagLength:128}, key, ct);
+    return deriveKey(code, salt).then(function(key){
+      return crypto.subtle.decrypt({name:'AES-GCM', iv:iv, additionalData:aadFor(lk), tagLength:128}, key, ct);
     }).then(function(buf){
       return JSON.parse(new TextDecoder().decode(buf));
     });
@@ -476,71 +495,65 @@
 
   /* ---------- 시작 ---------- */
   function boot(){
-    if(!window.crypto || !crypto.subtle){
-      return gateError('이 브라우저에서는 보안 연결(https)로만 열 수 있습니다. 링크를 다시 열어 주세요.');
+    if(!window.crypto || !crypto.subtle || !window.TextEncoder || !window.TextDecoder){
+      return gateError('이 브라우저에서는 보안 연결(https)로만 열 수 있습니다. 주소를 다시 열어 주세요.');
     }
-    TOKEN = getToken();
-    if(!TOKEN){
-      return gateError('전용 링크로 접속해 주세요. 링크가 맞지 않으면 학원으로 문의해 주세요.');
+    var saved = null;
+    try{ saved = JSON.parse(sessionStorage.getItem(SS_KEY) || 'null'); }catch(e){}
+    if(saved && saved.c){
+      $('code').value = normCode(saved.c);
+      unlock(normCode(saved.c), true);
+    }else{
+      setTimeout(function(){ try{ $('code').focus(); }catch(e){} }, 80);
     }
-    $('gateMsg').className = 'msg wait';
-    $('gateMsg').textContent = '자료를 불러오는 중입니다…';
-    fetch('data/' + TOKEN + '.enc.json', {cache:'no-store'}).then(function(r){
-      if(!r.ok) throw new Error('notfound');
-      return r.json();
-    }).then(function(env){
-      window.__env = env;
-      var saved = null;
-      try{ saved = JSON.parse(sessionStorage.getItem(SS_KEY) || 'null'); }catch(e){}
-      if(saved && saved.t === TOKEN && saved.p){
-        $('pin').value = saved.p;
-        unlock(saved.p, true);
-      }else{
-        $('gateMsg').textContent = '';
-        $('pin').focus();
-      }
-    }).catch(function(e){
-      if(e && e.message === 'notfound'){
-        gateError('링크가 올바르지 않습니다. 안내받으신 링크를 다시 확인해 주세요.');
-      }else{
-        gateError('자료를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
-      }
-    });
   }
   function gateError(msg){
     $('gateMsg').className = 'msg err';
     $('gateMsg').textContent = msg;
     $('gateBtn').disabled = true;
-    $('pin').disabled = true;
+    $('code').disabled = true;
   }
 
   var tries = 0;
-  function unlock(pin, auto){
-    var env = window.__env;
-    if(!env) return;
+  function unlock(code, auto){
+    code = normCode(code);
     $('gateMsg').className = 'msg wait';
     $('gateMsg').textContent = auto ? '여는 중입니다…' : '확인 중입니다…';
     $('gateBtn').disabled = true;
-    decryptJson(env, pin).then(function(data){
-      PIN = pin; D = data;
-      try{ sessionStorage.setItem(SS_KEY, JSON.stringify({t:TOKEN, p:pin})); }catch(e){}
+    var lk = '';
+    lookupFor(code).then(function(x){
+      lk = x;
+      return fetch('data/' + lk + '.enc.json', {cache:'no-store'});
+    }).then(function(r){
+      if(r.status === 404) throw new Error('nomatch');
+      if(!r.ok) throw new Error('net');
+      return r.json();
+    }).then(function(env){
+      return decryptJson(env, code, lk);
+    }).then(function(data){
+      CODE = code; LOOKUP = lk; D = data; tries = 0;
+      try{ sessionStorage.setItem(SS_KEY, JSON.stringify({c:code})); }catch(e){}
       $('gate').style.display = 'none';
       document.body.classList.remove('locked');
       $('app').classList.add('on');
       render();
       window.scrollTo(0,0);
-    }).catch(function(){
+    }).catch(function(err){
+      var net = err && err.message === 'net';
       $('gateBtn').disabled = false;
-      tries++;
-      if(!auto && tries >= 5){
-        gateError('비밀번호를 5번 잘못 입력했습니다. 링크를 닫고 다시 열거나 학원으로 문의해 주세요.');
-        return;
+      if(!auto){
+        tries++;
+        if(tries >= 10){
+          gateError('전용 비밀번호를 여러 번 잘못 입력했습니다. 잠시 뒤 다시 시도하시거나 학원으로 문의해 주세요.');
+          return;
+        }
       }
+      if(auto){ try{ sessionStorage.removeItem(SS_KEY); }catch(e){} $('code').value = ''; }
       $('gateMsg').className = 'msg err';
-      $('gateMsg').textContent = '비밀번호가 맞지 않습니다. 안내받으신 4자리를 다시 확인해 주세요.';
-      $('pin').value = '';
-      $('pin').focus();
-      if(auto){ try{ sessionStorage.removeItem(SS_KEY); }catch(e){} }
+      $('gateMsg').textContent = net
+        ? '자료를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.'
+        : '전용 비밀번호가 맞지 않습니다. 안내받으신 6자리를 다시 확인해 주세요.';
+      try{ $('code').focus(); $('code').select(); }catch(e){}
     });
   }
 
@@ -801,16 +814,15 @@
 
   /* ---------- PDF ---------- */
   function decryptPdf(){
-    return fetch('pdfs/' + TOKEN + '.enc.bin', {cache:'no-store'}).then(function(r){
+    return fetch('pdfs/' + LOOKUP + '.enc.bin', {cache:'no-store'}).then(function(r){
       if(!r.ok) throw new Error('notfound');
       return r.arrayBuffer();
     }).then(function(buf){
       var u = new Uint8Array(buf);
       if(String.fromCharCode(u[0],u[1],u[2],u[3],u[4]) !== 'DPDF1') throw new Error('bad');
       var salt = u.slice(5,21), iv = u.slice(21,33), ct = u.slice(33);
-      var aad = new TextEncoder().encode('dialego-parent:v1:' + TOKEN);
-      return deriveKey(PIN, salt).then(function(key){
-        return crypto.subtle.decrypt({name:'AES-GCM', iv:iv, additionalData:aad, tagLength:128}, key, ct);
+      return deriveKey(CODE, salt).then(function(key){
+        return crypto.subtle.decrypt({name:'AES-GCM', iv:iv, additionalData:aadFor(LOOKUP), tagLength:128}, key, ct);
       });
     });
   }
@@ -851,26 +863,38 @@
   /* ---------- 이벤트 ---------- */
   $('gateForm').addEventListener('submit', function(e){
     e.preventDefault();
-    var v = ($('pin').value || '').replace(/\D/g, '');
-    if(v.length !== 4){ $('gateMsg').className = 'msg err'; $('gateMsg').textContent = '4자리 숫자를 입력해 주세요.'; return; }
+    var v = normCode($('code').value);
+    if(!v){ $('gateMsg').className = 'msg err'; $('gateMsg').textContent = '전용 비밀번호를 입력해 주세요.'; return; }
+    if(v.length !== 6){
+      $('gateMsg').className = 'msg err';
+      $('gateMsg').textContent = '전용 비밀번호는 6자리입니다. 안내받으신 6자리를 확인해 주세요.';
+      return;
+    }
+    $('code').value = v;
     unlock(v, false);
   });
-  $('pin').addEventListener('input', function(){
-    this.value = this.value.replace(/\D/g, '').slice(0, 4);
-    if(this.value.length === 4) this.form.dispatchEvent(new Event('submit'));
+  $('code').addEventListener('input', function(){
+    var v = normCode(this.value).slice(0, 6);
+    if(this.value !== v) this.value = v;
+    if(v.length === 6) this.form.dispatchEvent(new Event('submit'));
   });
-  $('lockBtn').addEventListener('click', function(){
+  $('lockBtn').addEventListener('click', lockApp);
+  $('lockBtn2').addEventListener('click', lockApp);
+  function lockApp(){
     try{ sessionStorage.removeItem(SS_KEY); }catch(e){}
-    D = null; PIN = '';
+    D = null; CODE = ''; LOOKUP = ''; tries = 0;
+    if(pdfUrl){ try{ URL.revokeObjectURL(pdfUrl); }catch(e){} pdfUrl = null; }
     $('app').classList.remove('on');
     $('gate').style.display = '';
     document.body.classList.add('locked');
     $('gateTitle').textContent = '잠금 상태입니다';
-    $('gateHint').innerHTML = '비밀번호를 다시 입력해 주세요.';
+    $('gateHint').innerHTML = '전용 비밀번호를 다시 입력해 주세요.';
     $('gateBtn').disabled = false;
+    $('code').disabled = false;
     $('gateMsg').textContent = '';
-    $('pin').value = ''; $('pin').focus();
-  });
+    $('code').value = ''; try{ $('code').focus(); }catch(e){}
+    window.scrollTo(0,0);
+  }
   $('tabbar').addEventListener('click', function(e){
     var b = e.target.closest('button[data-go]');
     if(!b) return;
