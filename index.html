@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-04 (금) 19:23">
+<meta name="dialego-build" content="2026-12-04 (금) 20:27">
 <meta name="theme-color" id="themeColor" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -472,6 +472,15 @@
     background:var(--ok-soft);color:var(--ok);}
   .pay .wait2{margin-left:auto;font-size:10.8px;font-weight:900;padding:3px 9px;border-radius:999px;
     background:var(--warn-soft);color:var(--warn);}
+  .payhead{display:flex;align-items:center;gap:10px;}
+  .payhead .pmon{font-size:14.4px;font-weight:900;color:var(--ink);letter-spacing:-.02em;}
+  .pbadge{margin-left:auto;font-size:10.8px;font-weight:900;padding:3px 9px;border-radius:999px;
+    background:var(--ok-soft);color:var(--ok);}
+  .pbadge.wait2{background:var(--warn-soft);color:var(--warn);}
+  .pdesc{margin:7px 0 0;font-size:12.3px;font-weight:700;color:var(--ink-2);line-height:1.55;
+    font-variant-numeric:tabular-nums;}
+  .pdesc.pend{color:var(--mute);}
+  .plabel{margin:14px 0 0;font-size:11.2px;font-weight:900;color:var(--mute);letter-spacing:-.01em;}
 
   .notice{padding:11px 0;border-top:1px solid var(--line-soft);}
   .notice:first-of-type{border-top:0;padding-top:0;}
@@ -1588,16 +1597,32 @@
     return '<p style="margin:0 0 10px;font-size:12.4px;color:var(--brand-2);font-weight:900">' + esc(sy.course || '') + '</p>' + rows;
   }
 
-  function tuitionHTML(list){
-    if(!list || !list.length){
-      return emptyBox('등록된 수납 내역이 없습니다.', '납부 확인이 필요하시면 학원으로 연락 주세요.');
+  function tuitionHTML(t){
+    if(!t || !t.label){
+      return emptyBox('수업료 납부 내역을 준비하고 있습니다.', '납부 확인이 필요하시면 학원으로 연락 주세요.');
     }
-    return list.map(function(p){
-      return '<div class="pay"><span class="m">' + esc(p.month) + '</span>' +
-        '<span><span class="a">' + esc(p.amount) + '원</span><br><span class="d">' +
-        (p.paid ? md(p.paid) + ' 결제 · ' : '') + esc(p.method || '') + '</span></span>' +
-        '<span class="' + (p.status === '완료' ? 'ok' : 'wait2') + '">' + esc(p.status || '확인 중') + '</span></div>';
-    }).join('') + '<p style="margin:11px 0 0;font-size:11.8px;color:var(--mute)">표시된 금액은 수납이 확인된 내역입니다. 자세한 내용은 학원으로 문의해 주세요.</p>';
+    var paid = t.state === 'paid';
+    var head = '<div class="payhead"><span class="pmon">' + esc(t.label) + '</span>' +
+      '<span class="pbadge' + (paid ? '' : ' wait2') + '">' + esc(t.status || '확인 중') + '</span></div>';
+    var desc = paid
+      ? [t.paidLabel ? esc(t.paidLabel) + ' 결제' : '', esc(t.method || ''), t.amount ? esc(t.amount) + '원' : '']
+          .filter(function(x){ return !!x; }).join(' · ')
+      : esc(t.pendingNote || '결제 확인 후 반영됩니다');
+    var html = head + '<p class="pdesc' + (paid ? '' : ' pend') + '">' + desc + '</p>';
+    var prev = t.prev || [];
+    if(prev.length){
+      html += '<p class="plabel">이전 납부 기록</p>' + prev.map(function(p){
+        var ok2 = p.state === 'paid';
+        var line = ok2
+          ? [p.paidLabel ? esc(p.paidLabel) + ' 결제' : '', esc(p.method || '')].filter(function(x){ return !!x; }).join(' · ')
+          : esc(t.pendingNote || '결제 확인 후 반영됩니다');
+        return '<div class="pay"><span class="m">' + esc(p.label) + '</span><span>' +
+          (ok2 && p.amount ? '<span class="a">' + esc(p.amount) + '원</span>' : '') +
+          (line ? (ok2 && p.amount ? '<br>' : '') + '<span class="d">' + line + '</span>' : '') +
+          '</span><span class="' + (ok2 ? 'ok' : 'wait2') + '">' + esc(p.status || (ok2 ? '납부 완료' : '확인 중')) + '</span></div>';
+      }).join('');
+    }
+    return html + '<p style="margin:12px 0 0;font-size:11.8px;color:var(--mute)">표시된 금액은 수납이 확인된 내역입니다. 자세한 내용은 학원으로 문의해 주세요.</p>';
   }
 
   function noticesHTML(list){
