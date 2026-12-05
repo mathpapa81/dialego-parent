@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-05 (토) 17:17">
+<meta name="dialego-build" content="2026-12-05 (토) 17:21">
 <meta name="theme-color" id="themeColor" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1380,7 +1380,7 @@
     past.forEach(function(it){
       var p = dparts(it.d);
       chips.push('<span class="stp done" role="listitem"><em>' + p.m + '/' + p.d + ' ' + p.dow + '</em>' +
-        '<b>✓ ' + (it.rec.k === '클리닉' ? '클리닉' : '수업 완료') + '</b></span>');
+        '<b>✓ ' + (it.rec.k === '클리닉' ? '클리닉' : (it.rec.k === '상담' ? '상담' : '수업 완료')) + '</b></span>');
     });
     soon.forEach(function(it){
       var p = dparts(it.d), dd = dayDiff(today, it.d);
@@ -1403,7 +1403,7 @@
     if(it.rec){
       var r = it.rec;
       cls += ' done';
-      hd += '<span class="st ok">수업 완료</span>';
+      hd += '<span class="st ok">' + (r.k === '상담' ? '상담' : '수업 완료') + '</span>';
       if(r.k === '클리닉') hd += '<span class="st">클리닉</span>';
       if(r.att) hd += '<span class="st miss">' + esc(r.att) + '</span>';
       ti = r.body ? trunc(r.body, 62) : (r.k === '클리닉' ? '클리닉 수업에 참여했습니다.' : '수업에 참여했습니다.');
