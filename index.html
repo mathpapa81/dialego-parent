@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-05 (토) 20:12">
+<meta name="dialego-build" content="2026-12-05 (토) 23:14">
 <meta name="theme-color" id="themeColor" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -517,6 +517,33 @@
     box-shadow:0 20px 40px -20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.2s;
   }
   .toast.on{opacity:1;}
+
+  /* ==========================================================
+     체험(데모) 모드 — demo.html 에서만 켜진다.
+       · 상단에 '체험용 예시 화면' 배너를 고정으로 띄운다.
+       · 수업료·잠그기처럼 실제 계정에서만 뜻이 있는 것은 감춘다.
+     ========================================================== */
+  .demobar{display:none;}
+  body.demo .demobar{
+    display:flex;position:fixed;top:0;left:0;right:0;z-index:60;align-items:center;justify-content:center;
+    gap:7px;flex-wrap:wrap;padding:calc(7px + env(safe-area-inset-top,0px)) 12px 7px;
+    background:#111524;color:#FFFFFF;font-size:11.6px;font-weight:800;letter-spacing:-.01em;text-align:center;
+  }
+  body.demo .demobar b{color:#F5C451;font-weight:900;}
+  body.demo .demobar a{color:#CFE0F5;font-weight:800;text-decoration:none;border-bottom:1px solid rgba(207,224,245,.5);white-space:nowrap;}
+  @media (max-width:520px){ body.demo .demobar a{display:none;} }   /* 좁은 화면에서는 한 줄로 */
+  body.demo #app{padding-top:calc(33px + env(safe-area-inset-top,0px));}
+  body.demo .topbar{top:calc(33px + env(safe-area-inset-top,0px));}
+  body.demo .topbar .lock,
+  body.demo .lockfoot{display:none!important;}
+  .dnote{margin:12px 0 0;font-size:11.8px;color:var(--mute);font-weight:700;line-height:1.6;}
+  .dpages{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 0;}
+  .dpage{position:relative;display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    background:var(--card-2);text-decoration:none;}
+  .dpage img{display:block;width:100%;height:auto;}
+  .dpage span{position:absolute;left:7px;top:7px;padding:2px 7px;border-radius:999px;
+    background:rgba(17,21,36,.72);color:#fff;font-size:10px;font-weight:900;letter-spacing:.02em;}
+  .dfoot{margin:14px 0 0;font-size:11.4px;color:var(--mute);font-weight:700;line-height:1.65;}
   @media (max-width:360px){
     body{font-size:14.4px;} main{padding:12px 13px 8px;}
     .hero h1{font-size:20px;}
@@ -527,6 +554,9 @@
 </style>
 </head>
 <body class="locked">
+
+<!-- ================= 체험(데모) 모드 배너 — demo.html 에서만 보임 ================= -->
+<div class="demobar" id="demoBar" hidden><b>체험용 예시 화면</b><span>· 실제 학생 정보가 아닙니다</span><a href="./">실제 앱 로그인</a></div>
 
 <!-- ================= 학부모 확인 · 비밀번호 (공통 주소) ================= -->
 <div id="gate" class="gate">
@@ -729,6 +759,8 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- 데모 페이로드 — build_parent.py 가 demo.html 에만 심는다(index.html 은 null). -->
+<script>window.__DIALEGO_DEMO__ = null;</script>
 <script>
 (function(){
   'use strict';
@@ -741,6 +773,7 @@
   var SS_KEY = 'dialego-parent-session-v3';
   var THEME_KEY = 'dialego-parent-theme';
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbwjiqBZGlBZaogKoRTFKhEd6toUT3d71-B9fjlCf8GcohGAdNY2B58EehB8MpkeZ4dQ/exec';  // 디알레고 시트 연동 웹앱 (Apps Script)
+  var DEMO = window.__DIALEGO_DEMO__ || null;   // 체험 모드면 가상 샘플 payload, 아니면 null
   var regCtx = null;            // 본인 확인을 마친 {name, phone}
   var CUR = 'toss';             // 지금 테마
 
@@ -920,6 +953,7 @@
 
   /* ---------- Apps Script 연결 · 암호 해제 ---------- */
   function api(action, payload){
+    if(DEMO) return Promise.reject(new Error('demo'));   // 체험 모드에서는 서버를 부르지 않는다
     return fetch(GAS_URL + '?action=' + action, {
       method: 'POST',
       headers: {'Content-Type': 'text/plain;charset=utf-8'},
@@ -987,8 +1021,28 @@
     });
   }
 
+  /* ---------- 체험(데모) 모드 ---------- */
+  function startDemo(){
+    D = DEMO;
+    SNAME = DEMO.name || '';
+    LOOKUP = ''; KEY = '';
+    document.body.classList.add('demo');
+    var bar = $('demoBar');
+    if(bar) bar.hidden = false;
+    $('gate').style.display = 'none';
+    document.body.classList.remove('locked');
+    $('app').classList.add('on');
+    var sub = document.querySelector('.topbar .ttl em');
+    if(sub) sub.textContent = '체험용 예시 화면';
+    var ttl = document.querySelector('title');
+    if(ttl) ttl.textContent = '체험용 예시 화면 · 디알레고매쓰랩 학부모 학습 안내';
+    render();
+    window.scrollTo(0,0);
+  }
+
   /* ---------- 시작 ---------- */
   function boot(){
+    if(DEMO){ startDemo(); return; }   // 체험 모드 — 로그인·복호화 없이 바로 화면
     if(!window.crypto || !crypto.subtle || !window.TextEncoder || !window.TextDecoder){
       var m = $('regMsg');
       m.className = 'msg err';
@@ -1560,6 +1614,7 @@
   }
 
   function reportHTML(s){
+    if(DEMO) return demoReportHTML();
     var r = (s.reports || [])[0];
     if(!r || !r.ready){
       return emptyBox('학습보고서를 준비 중입니다.', '보고서가 완성되면 이 화면에서 바로 열람하실 수 있습니다.');
@@ -1569,6 +1624,22 @@
       '<div class="btns"><button class="btn gold" type="button" id="pdfOpen">PDF 열기</button>' +
       '<button class="btn" type="button" id="pdfSave">기기에 저장</button></div>' +
       '<p class="msg" id="pdfMsg" style="margin-top:10px"></p>';
+  }
+
+  /* 체험 모드 학습보고서 — 홍보용 4쪽 견본을 그대로 보여 준다(실제 학생 보고서 아님). */
+  function demoReportHTML(){
+    var pages = '';
+    for(var i = 1; i <= 4; i += 1){
+      pages += '<a class="dpage" href="demo/report-' + i + '.jpg" target="_blank" rel="noopener">' +
+        '<img src="demo/report-' + i + '.jpg" alt="2026년 11월 학습보고서 견본 ' + i + '쪽" loading="lazy">' +
+        '<span>' + i + 'P</span></a>';
+    }
+    return '<div class="pdfcard"><div class="ico">📄</div><div class="meta">' +
+      '<b>2026년 11월 학습보고서 (견본)</b><em>PDF 4쪽 · 체험용 예시</em></div></div>' +
+      '<p class="dnote">체험 화면에서는 실제 학생의 보고서 대신 홍보용 견본을 보여 드립니다. 쪽지를 누르면 크게 볼 수 있습니다.</p>' +
+      '<div class="dpages">' + pages + '</div>' +
+      '<div class="btns"><a class="btn gold" href="demo/report.pdf" target="_blank" rel="noopener">PDF 열기 (견본)</a></div>' +
+      '<p class="dfoot">실제 앱에서는 어머님 아이의 4쪽 보고서가 학생별로 암호화되어 이 화면에서만 열립니다.</p>';
   }
 
   function timetableHTML(t){
@@ -1598,6 +1669,10 @@
   }
 
   function tuitionHTML(t){
+    if(DEMO){
+      return emptyBox('체험 화면에서는 수업료를 표시하지 않습니다.',
+        '실제 앱에서는 이번 달 납부 상태와 금액을 확인하실 수 있습니다.');
+    }
     if(!t || !t.label){
       return emptyBox('수업료 납부 내역을 준비하고 있습니다.', '납부 확인이 필요하시면 학원으로 연락 주세요.');
     }
@@ -1685,6 +1760,7 @@
 
   /* ---------- 잠그기 ---------- */
   function lockApp(){
+    if(DEMO){ toast('체험 화면에서는 잠글 필요가 없습니다.'); return; }
     try{ sessionStorage.removeItem(SS_KEY); }catch(e){}
     D = null; KEY = ''; LOOKUP = ''; SNAME = ''; regCtx = null;
     if(pdfUrl){ try{ URL.revokeObjectURL(pdfUrl); }catch(e){} pdfUrl = null; }
@@ -1722,6 +1798,7 @@
 <script>
 /* 홈 화면 앱(PWA) — 서비스워커 등록. 실패해도 화면은 그대로 쓸 수 있다. */
 (function () {
+  if (window.__DIALEGO_DEMO__) return;   // 체험 화면은 서비스워커·캐시를 남기지 않는다
   if (!('serviceWorker' in navigator)) return;
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(function () {});
