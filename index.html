@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-05 (토) 23:54">
+<meta name="dialego-build" content="2026-12-05 (토) 23:56">
 <meta name="theme-color" id="themeColor" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1367,7 +1367,7 @@
     var noteRate = null;
     if(note.indexOf('인증 완료') >= 0) noteRate = 100;
     else if(note.indexOf('미인증') >= 0) noteRate = 0;
-    out.push(statCard('디알레고노트', note, noteRate === 100 ? '최근 수업 기준 인증 완료' : (noteRate === 0 ? '노트 인증이 필요합니다' : '노트 기록을 모으는 중'), noteRate));
+    out.push(statCard('디알레고노트', note, noteRate === 100 ? (sm.noteDesc || '최근 수업 기준 인증 완료') : (noteRate === 0 ? '노트 인증이 필요합니다' : '노트 기록을 모으는 중'), noteRate));
 
     out.push(statCard('최근 시험', sm.lastScore != null ? sm.lastScore + '%' : '기록 없음',
       sm.lastScoreName || '시험이 치러지면 표시됩니다', sm.lastScore != null ? sm.lastScore : null));
