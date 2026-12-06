@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-06 (일) 10:02">
+<meta name="dialego-build" content="2026-12-06 (일) 15:32">
 <meta name="theme-color" id="themeColor" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -632,6 +632,10 @@
       </div>
       <div class="card prog" id="homeProg"></div>
       <div class="grid2" id="homeStats"></div>
+      <div class="card" id="homeCheckinCard" style="display:none">
+        <h3><i class="ic" data-ic="target"></i>인증 안내</h3>
+        <div id="homeCheckin"></div>
+      </div>
       <div class="card">
         <h3><i class="ic" data-ic="chat"></i>선생님 한마디</h3>
         <div id="homeNote"></div>
@@ -1190,6 +1194,14 @@
 
     $('homeProg').innerHTML = progressHTML(s);
     $('homeStats').innerHTML = statsHTML(s);
+
+    /* ⚠️ 인증 안내 — 최근 수업일 인증이 비어 있을 때만(없으면 카드 자체를 숨김) */
+    var ckCard = $('homeCheckinCard');
+    if(ckCard){
+      var ck = s.checkin || null;
+      ckCard.style.display = ck ? '' : 'none';
+      $('homeCheckin').innerHTML = ck ? paragraph(ck.text) : '';
+    }
 
     $('homeNote').innerHTML = paragraph(s.teacherNote, s.teacherNoteEmpty);
     $('homeGoals').innerHTML = goalsHTML(s.followups);
