@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="application-name" content="디알레고 학부모">
-<meta name="dialego-build" content="2026-12-08 (화) 19:35">
+<meta name="dialego-build" content="2026-12-08 (화) 19:36">
 <meta name="theme-color" id="themeColor" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1472,11 +1472,12 @@
       hd += '<span class="st ok">' + (r.k === '상담' ? '상담' : '수업 완료') + '</span>';
       if(r.k === '클리닉') hd += '<span class="st">클리닉</span>';
       if(r.att) hd += '<span class="st miss">' + esc(r.att) + '</span>';
-      ti = r.body ? trunc(r.body, 62) : (r.k === '클리닉' ? '클리닉 수업에 참여했습니다.' : '수업에 참여했습니다.');
+      /* 2026-12-08: 원장님이 길게 다듬어 보낸 안내(long)는 카드에서 잘리지 않고 그대로 보이게 한다. */
+      ti = r.body ? trunc(r.body, r.long ? 400 : 62) : (r.k === '클리닉' ? '클리닉 수업에 참여했습니다.' : '수업에 참여했습니다.');
       if(r.hw) bdg.push([r.hw === '완료' ? 'ok' : 'warn', '숙제 ' + r.hw]);
       if(r.note) bdg.push([r.note.indexOf('완료') >= 0 ? 'ok' : 'warn', '노트 ' + r.note]);
       if(r.test) bdg.push(['brand', '시험 ' + r.test.p + '%']);
-      if(r.next) nx = '<div class="nx"><b>다음 확인</b> · ' + esc(trunc(r.next, 46)) + '</div>';
+      if(r.next) nx = '<div class="nx"><b>다음 확인</b> · ' + esc(trunc(r.next, r.long ? 400 : 46)) + '</div>';
     } else {
       var pl = it.plan;
       cls += sameDay ? ' now' : ' up';
